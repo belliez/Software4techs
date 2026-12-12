@@ -11,7 +11,7 @@ import HomeShowcase from "../components/HomeShowcase";
 export const metadata = {
   title: { absolute: "Software4Techs | Software for independent repair shops" },
   description:
-    "Explore repair shop management, Windows tools and retail displays, and preview Technician Diagnostics for bootable USB hardware testing.",
+    "Explore Technician Diagnostics for bootable USB hardware testing, repair shop management software, Windows tools and retail displays.",
   alternates: { canonical: "/" },
 };
 
@@ -21,14 +21,14 @@ export default function Home() {
       <HomeShowcase />
 
       <section id="products" aria-label="Software for repair shops">
-        <div className="preview-strip">
-          <a className="wrap preview-link" href="/technician-diagnostics/">
+        <div className="diagnostics-strip">
+          <a className="wrap diagnostics-link" href="/technician-diagnostics/">
             <span>
               <strong>Technician Diagnostics</strong>
               <span>Test PC hardware from USB, even when Windows won’t start.</span>
             </span>
-            <span className="preview-action">
-              See the alpha preview <span aria-hidden="true">→</span>
+            <span className="diagnostics-action">
+              Explore USB diagnostics <span aria-hidden="true">→</span>
             </span>
           </a>
         </div>

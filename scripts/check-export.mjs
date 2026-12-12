@@ -16,9 +16,10 @@ for (const route of paths) {
     if (p.endsWith("/")) assert(paths.includes(p.slice(1)), "Broken page " + p);
   }
 }
-const preview = await readFile("out/technician-diagnostics/index.html", "utf8");
-assert(preview.includes("Technician Diagnostics") && preview.includes("Alpha preview"));
-assert(!preview.includes("whop.com/checkout/"), "Preview includes a checkout");
+const diagnostics = await readFile("out/technician-diagnostics/index.html", "utf8");
+assert(diagnostics.includes("Technician Diagnostics") && diagnostics.includes("Secure Boot"));
+assert(!/\b(?:demo|alpha preview|simulated readings)\b/i.test(diagnostics), "Outdated product copy");
+assert(!diagnostics.includes("whop.com/checkout/"), "Unexpected checkout on the enquiry page");
 const entries = await readdir("out", { recursive: true });
 assert(
   !entries.some((p) => /\.(exe|zip|msi|iso|img|gz|pfx|pem)$/i.test(p)),

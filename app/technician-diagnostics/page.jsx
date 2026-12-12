@@ -1,10 +1,10 @@
 import { customContact } from "../../lib/catalog";
-import { DiagnosticScreen, WorkshopTour } from "./Screens";
+import { DiagnosticScreen } from "./Screens";
 import "./diagnostics.css";
 
-const title = "Technician Diagnostics | Bootable USB hardware tests";
+const title = "Technician Diagnostics | Bootable USB PC diagnostics";
 const description =
-  "Preview Technician Diagnostics, an offline USB toolkit for PC repair shops. See a memory fault, live temperature charts and a workshop alert in the alpha build.";
+  "Test PC hardware from USB, even when Windows won’t start. Check memory, storage and CPU stability offline, then give your customer a clear report.";
 
 export const metadata = {
   title,
@@ -16,16 +16,16 @@ export const metadata = {
     url: "/technician-diagnostics/",
     images: [
       {
-        url: "/images/diagnostics/monitoring.png",
-        width: 1600,
-        height: 1000,
-        alt: "Technician Diagnostics live monitoring with simulated CPU and temperature readings",
+        url: "/images/diagnostics/startup.png",
+        width: 1280,
+        height: 800,
+        alt: "Technician Diagnostics starting from USB",
       },
     ],
   },
 };
 
-export default function DiagnosticsPreview() {
+export default function TechnicianDiagnostics() {
   return (
     <>
       <section className="hero diagnostic-hero">
@@ -33,120 +33,173 @@ export default function DiagnosticsPreview() {
           <a className="crumb" href="/#products">← All software</a>
           <div className="diagnostic-intro">
             <div>
-              <p className="eyebrow"><i /> Alpha preview · Bootable USB</p>
+              <p className="eyebrow"><i /> Bootable USB for PC repair shops</p>
               <h1>Technician<br /><em>Diagnostics</em></h1>
               <p className="lead">
-                Windows won’t start? Boot the PC from USB and check the
-                hardware offline. Test memory, check drive health and watch
-                temperatures as the processor comes under load.
+                Windows won’t start? Boot from USB, test the hardware offline
+                and give your customer a clear report before you quote for
+                the repair.
               </p>
               <div className="actions">
-                <a className="button" href="#workshop">
-                  See a sample diagnosis <span aria-hidden="true">↓</span>
+                <a className="button" href="#licensing">
+                  Request pricing <span aria-hidden="true">↓</span>
                 </a>
-                <a className="quiet-link" href="#early-access">Ask about early access</a>
+                <a className="quiet-link" href="#workshop">Explore the tests</a>
               </div>
             </div>
             <DiagnosticScreen
-              file="monitoring"
-              alt="Per-core CPU load, processor temperature and NVMe controller temperature in the live monitoring view"
-              caption="Live monitoring · Simulated readings"
-              width={1600}
-              height={1000}
+              file="startup"
+              alt="Technician Diagnostics startup screen showing a processor, memory, graphics card and SSD"
+              caption="USB startup · Secure Boot enabled"
             />
           </div>
         </div>
       </section>
 
       <section className="wrap diagnostic-story" id="workshop" aria-labelledby="workshop-heading">
-        <p className="eyebrow dark"><i /> Sample workshop case</p>
-        <h2 id="workshop-heading">“My laptop keeps freezing.”</h2>
+        <p className="eyebrow dark"><i /> In the workshop</p>
+        <h2 id="workshop-heading">Start with the fault in front of you.</h2>
         <p className="diagnostic-intro-text">
-          You’ve got three machines on the bench. One customer says their
-          laptop freezes after twenty minutes. Follow a simulated test run
-          from the first checks to the moment a memory test fails.
+          Run a quick health check at intake or go straight to a suspect
+          component. Each test shows its progress, findings and supporting
+          evidence in the same dashboard.
         </p>
-        <WorkshopTour />
+        <div className="diagnostic-tour">
+          <div className="diagnostic-options">
+            <details open>
+              <summary>Freezing and random restarts</summary>
+              <p>
+                Run CPU verification and 18 memory test patterns. Watch
+                per-core load and available temperature readings. If a
+                memory test fails, the session pauses and records the pattern.
+              </p>
+            </details>
+            <details>
+              <summary>Slow PCs and suspect drives</summary>
+              <p>
+                Review SMART and NVMe health before choosing a quick, random
+                or full disk read. If the drive reports poor health or its
+                status is unknown, the software blocks intensive scans.
+              </p>
+            </details>
+            <details>
+              <summary>Short battery life</summary>
+              <p>
+                Compare the battery’s reported full-charge capacity with its
+                original design capacity. Where supported, run a separate
+                discharge check to investigate a customer’s complaint.
+              </p>
+            </details>
+            <details>
+              <summary>Graphics faults</summary>
+              <p>
+                Identify the graphics hardware, then check memory, computation
+                and rendering on compatible GPUs with temperature monitoring.
+              </p>
+            </details>
+          </div>
+          <DiagnosticScreen
+            file="dashboard"
+            alt="The Technician Diagnostics dashboard with quick, full and individual component tests"
+            caption="Diagnostic workspace · Version 0.1.6"
+          />
+        </div>
       </section>
 
       <section className="diagnostic-report">
         <div className="wrap diagnostic-report-grid">
           <div>
-            <p className="eyebrow dark"><i /> At the counter</p>
-            <h2>What do you tell the customer?</h2>
+            <p className="eyebrow dark"><i /> Workshop view</p>
+            <h2>See the result from the next bench.</h2>
             <p>
-              Technician Diagnostics saves two local HTML reports. Keep the test
-              details with the job and give the customer a summary of what passed,
-              what failed and what still needs checking.
+              Press W for a full-screen result while you work on another PC.
+              A failure pauses the session. You decide whether to stop or
+              carry on with the remaining checks.
             </p>
           </div>
-          <blockquote>
-            “We reproduced a memory error. The next step is to test the
-            modules individually before quoting for a replacement.”
-            <footer>How you might explain this result</footer>
-          </blockquote>
+          <dl className="diagnostic-outcomes">
+            <div>
+              <dt>PASS</dt>
+              <dd>Every requested check completed and passed.</dd>
+            </div>
+            <div>
+              <dt>REVIEW</dt>
+              <dd>A warning, skipped test or incomplete check needs your attention.</dd>
+            </div>
+            <div>
+              <dt>FAIL</dt>
+              <dd>A test failed. The result stays on record even if you continue.</dd>
+            </div>
+          </dl>
         </div>
       </section>
 
-      <section className="wrap diagnostic-details" aria-labelledby="alpha-heading">
+      <section className="wrap diagnostic-details" aria-labelledby="reports-heading">
         <div>
-          <h2 id="alpha-heading">Inside the alpha</h2>
+          <h2 id="reports-heading">Two reports from one test session.</h2>
           <p>
-            This preview shows version 0.1.5 using demo data. Testing on
-            physical PCs is still in progress.
+            The technician
+            report keeps the detailed evidence for your job file. The
+            customer report summarises the findings and shows which checks
+            you completed. Both open in a web browser.
           </p>
         </div>
         <div>
           <details open>
-            <summary>Which computers is it for?</summary>
+            <summary>Can I leave Secure Boot on?</summary>
             <p>
-              The current build targets 64-bit Intel and AMD PCs with BIOS or
-              UEFI. It runs independently of the installed operating system.
-              Secure Boot, ARM and 32-bit PCs are unsupported in this alpha.
+              Yes, on compatible UEFI PCs. Version 0.1.6 uses a signed Ubuntu
+              boot chain that requires firmware trust in the Microsoft 2011
+              third-party UEFI CA. It passed two virtual-machine boots with
+              Secure Boot enabled. Compatibility varies by firmware.
             </p>
           </details>
           <details>
-            <summary>Which tests can I run?</summary>
+            <summary>Which PCs can I test?</summary>
             <p>
-              Quick checks cover hardware inventory, SMART and NVMe drive health,
-              available temperatures and battery wear. Choose deeper CPU, RAM
-              and disk read tests separately. GPU testing depends on compatible
-              hardware and sensor support.
+              Technician Diagnostics targets 64-bit Intel and AMD PCs with
+              legacy BIOS or UEFI. Older processors may use the text interface.
+              Available sensors and tests depend on the hardware.
             </p>
           </details>
           <details>
-            <summary>What happens if a test can’t finish?</summary>
+            <summary>Can I take the reports back to my Windows PC?</summary>
             <p>
-              Workshop view shows REVIEW for incomplete, skipped or unsupported
-              checks. A recorded failure stays visible as FAIL even if you
-              continue. PASS requires every requested check to pass.
+              The USB has a separate exFAT area for reports, test history,
+              settings and your Windows tools. Open the HTML reports in a
+              browser at the counter. The diagnostic session runs offline.
             </p>
           </details>
           <details>
-            <summary>How does this differ from AI Technician?</summary>
+            <summary>Does it change the customer’s drive?</summary>
             <p>
-              Technician Diagnostics starts from USB and works offline.
-              <a href="/technician-toolbox/"> AI Technician</a> runs in Windows
-              and lets you discuss diagnostic evidence using your own OpenAI API key.
+              Startup leaves the customer’s drives unmounted. Quick and full
+              profiles exclude write tests. A temporary-file write test
+              requires you to select an eligible volume and authorise that run.
+            </p>
+          </details>
+          <details>
+            <summary>Do I need Technician Toolbox?</summary>
+            <p>
+              No. Technician Diagnostics boots independently from USB.
+              For work inside Windows, <a href="/technician-toolbox/">AI Technician</a>{" "}
+              helps you investigate faults with your own OpenAI API key.
             </p>
           </details>
         </div>
       </section>
 
-      <section className="wrap diagnostic-interest" id="early-access">
+      <section className="wrap diagnostic-interest" id="licensing">
         <div>
-          <h2>Would you use this on your bench?</h2>
+          <h2>Technician Diagnostics for your workshop</h2>
           <p>
-            I’m building Technician Diagnostics for my workshop at iFixTech.
-            If you’d like to try it, mention “Technician Diagnostics” in your
-            message and tell me which fault you’d tackle first.
-          </p>
-          <p className="diagnostic-status">
-            Private alpha. Pricing and release date are still open.
+            I built Technician Diagnostics for my own repair bench at iFixTech.
+            For pricing and availability, mention “Technician Diagnostics” and
+            how many technicians will use it when you contact me.
           </p>
         </div>
         <a className="button" href={customContact}>
-          Contact Paul about testing <span aria-hidden="true">↗</span>
+          Enquire about a licence <span aria-hidden="true">↗</span>
         </a>
       </section>
     </>

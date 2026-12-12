@@ -38,14 +38,14 @@ const products = [
   },
   {
     name: "Technician Diagnostics",
-    category: "BOOTABLE USB · ALPHA PREVIEW",
+    category: "TECHNICIAN DIAGNOSTICS · BOOTABLE USB",
     title: "Windows won’t start?",
     accent: "Boot from USB.",
     copy: "Check drive health, test memory and watch CPU temperatures offline. Technician Diagnostics keeps the evidence for your workshop and prepares a separate report for the customer.",
-    primary: "Preview the software",
+    primary: "Explore the software",
     url: "/technician-diagnostics/",
-    secondary: "See a sample diagnosis",
-    more: "/technician-diagnostics/#workshop",
+    secondary: "Request pricing",
+    more: "/technician-diagnostics/#licensing",
   },
 ];
 
@@ -159,15 +159,15 @@ export default function HomeShowcase() {
           )}
           {selected === 3 && (
             <figure className="crm-shot">
-              <a href="/images/diagnostics/monitoring.png" aria-label="Enlarge the live monitoring screenshot">
+              <a href="/images/diagnostics/startup.png" aria-label="Enlarge the Technician Diagnostics startup screen">
                 <img
-                  width="1600"
-                  height="1000"
-                  src="/images/diagnostics/monitoring.png"
-                  alt="Technician Diagnostics charts showing CPU load and temperatures"
+                  width="1280"
+                  height="800"
+                  src="/images/diagnostics/startup.png"
+                  alt="Technician Diagnostics starting from USB"
                 />
               </a>
-              <figcaption>Live monitoring · Alpha build with simulated readings</figcaption>
+              <figcaption>USB startup · BIOS, UEFI and compatible Secure Boot PCs</figcaption>
             </figure>
           )}
         </div>
