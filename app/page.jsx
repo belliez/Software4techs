@@ -11,7 +11,7 @@ import HomeShowcase from "../components/HomeShowcase";
 export const metadata = {
   title: { absolute: "Software4Techs | Software for independent repair shops" },
   description:
-    "Compare repair shop management, portable Windows diagnostics and retail display software. Find a tool for your workshop and see how to get started.",
+    "Explore repair shop management, Windows tools and retail displays, and preview Technician Diagnostics for bootable USB hardware testing.",
   alternates: { canonical: "/" },
 };
 
@@ -20,66 +20,79 @@ export default function Home() {
     <>
       <HomeShowcase />
 
-      <section id="products" className="wrap catalog">
-        <div className="sectionhead">
-          <h2>Choose your software</h2>
+      <section id="products" aria-label="Software for repair shops">
+        <div className="preview-strip">
+          <a className="wrap preview-link" href="/technician-diagnostics/">
+            <span>
+              <strong>Technician Diagnostics</strong>
+              <span>Test PC hardware from USB, even when Windows won’t start.</span>
+            </span>
+            <span className="preview-action">
+              See the alpha preview <span aria-hidden="true">→</span>
+            </span>
+          </a>
         </div>
-        <div className="cards sale-cards">
-          <article className="card cloud">
-            <p className="product-category">Shop management · Web</p>
-            <h3>RepairShopCRM</h3>
-            <p>
-              Take online bookings, follow each repair ticket and invoice the
-              customer at collection.
-            </p>
-            <div className="card-offer">
-              <strong>Free plan</strong>
-              <span>Monthly plans for busier shops</span>
-            </div>
-            <a className="card-action" href={crmPricing}>
-              Compare CRM plans <span aria-hidden="true">↗</span>
-            </a>
-            <a className="card-secondary" href={crmSignup}>
-              Open a free account ↗
-            </a>
-          </article>
-          <article className="card tool">
-            <p className="product-category">
-              AI-assisted diagnostics · Windows
-            </p>
-            <h3>AI Technician</h3>
-            <p>
-              Open a case in Technician Toolbox, review the machine's diagnostic
-              evidence and ask a follow-up using your own OpenAI API key.
-            </p>
-            <Offer compact />
-            <a className="card-action" href="/technician-toolbox/#licence">
-              {regular ? "See licence and buy" : "See launch pricing"}{" "}
-              <span aria-hidden="true">→</span>
-            </a>
-            <a className="card-secondary" href="/technician-toolbox/">
-              Explore the diagnostics →
-            </a>
-          </article>
-          <article className="card display">
-            <p className="product-category">Retail displays · Windows</p>
-            <h3>iPos v2</h3>
-            <p>
-              Give each refurbished PC a responsive sales display with its own
-              price, specifications, photos and video.
-            </p>
-            <div className="card-offer">
-              <strong>£49 one-off + applicable tax</strong>
-              <span>Original iPos Classic also available free</span>
-            </div>
-            <a className="card-action" href={iposCheckout || "/ipos/"}>
-              {iposCheckout ? "Buy iPos v2" : "Explore iPos v2"}{" "}
-              <span aria-hidden="true">→</span>
-            </a>
-            <a className="card-secondary" href="/ipos/#display">
-              Try the display example →
-            </a>
-          </article>
+        <div className="wrap catalog">
+          <div className="sectionhead">
+            <h2>Choose your software</h2>
+          </div>
+          <div className="cards sale-cards">
+            <article className="card cloud">
+              <p className="product-category">Shop management · Web</p>
+              <h3>RepairShopCRM</h3>
+              <p>
+                Take online bookings, follow each repair ticket and invoice the
+                customer at collection.
+              </p>
+              <div className="card-offer">
+                <strong>Free plan</strong>
+                <span>Monthly plans for busier shops</span>
+              </div>
+              <a className="card-action" href={crmPricing}>
+                Compare CRM plans <span aria-hidden="true">↗</span>
+              </a>
+              <a className="card-secondary" href={crmSignup}>
+                Open a free account ↗
+              </a>
+            </article>
+            <article className="card tool">
+              <p className="product-category">
+                AI-assisted diagnostics · Windows
+              </p>
+              <h3>AI Technician</h3>
+              <p>
+                Open a case in Technician Toolbox, review the machine's diagnostic
+                evidence and ask a follow-up using your own OpenAI API key.
+              </p>
+              <Offer compact />
+              <a className="card-action" href="/technician-toolbox/#licence">
+                {regular ? "See licence and buy" : "See launch pricing"}{" "}
+                <span aria-hidden="true">→</span>
+              </a>
+              <a className="card-secondary" href="/technician-toolbox/">
+                Explore the diagnostics →
+              </a>
+            </article>
+            <article className="card display">
+              <p className="product-category">Retail displays · Windows</p>
+              <h3>iPos v2</h3>
+              <p>
+                Give each refurbished PC a responsive sales display with its own
+                price, specifications, photos and video.
+              </p>
+              <div className="card-offer">
+                <strong>£49 one-off + applicable tax</strong>
+                <span>Original iPos Classic also available free</span>
+              </div>
+              <a className="card-action" href={iposCheckout || "/ipos/"}>
+                {iposCheckout ? "Buy iPos v2" : "Explore iPos v2"}{" "}
+                <span aria-hidden="true">→</span>
+              </a>
+              <a className="card-secondary" href="/ipos/#display">
+                Try the display example →
+              </a>
+            </article>
+          </div>
         </div>
       </section>
 

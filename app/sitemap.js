@@ -4,6 +4,7 @@ export default function sitemap() {
   return [
     "/",
     "/technician-toolbox/",
+    "/technician-diagnostics/",
     "/ipos/",
     "/support/",
     "/guides/repair-intake-checklist/",

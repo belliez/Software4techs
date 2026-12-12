@@ -36,6 +36,17 @@ const products = [
     secondary: "Try a sample display",
     more: "/ipos/#display",
   },
+  {
+    name: "Technician Diagnostics",
+    category: "BOOTABLE USB · ALPHA PREVIEW",
+    title: "Windows won’t start?",
+    accent: "Boot from USB.",
+    copy: "Check drive health, test memory and watch CPU temperatures offline. Technician Diagnostics keeps the evidence for your workshop and prepares a separate report for the customer.",
+    primary: "Preview the software",
+    url: "/technician-diagnostics/",
+    secondary: "See a sample diagnosis",
+    more: "/technician-diagnostics/#workshop",
+  },
 ];
 
 export default function HomeShowcase() {
@@ -77,7 +88,8 @@ export default function HomeShowcase() {
                 {product.primary} <span aria-hidden="true">→</span>
               </a>
               <a className="quiet-link" href={product.more}>
-                {product.secondary} <span aria-hidden="true">↗</span>
+                {product.secondary}{" "}
+                <span aria-hidden="true">{product.more.startsWith("/") ? "→" : "↗"}</span>
               </a>
             </div>
             {selected === 0 && (
@@ -143,6 +155,19 @@ export default function HomeShowcase() {
                 </div>
                 <div className="retail-output">£299</div>
               </div>
+            </figure>
+          )}
+          {selected === 3 && (
+            <figure className="crm-shot">
+              <a href="/images/diagnostics/monitoring.png" aria-label="Enlarge the live monitoring screenshot">
+                <img
+                  width="1600"
+                  height="1000"
+                  src="/images/diagnostics/monitoring.png"
+                  alt="Technician Diagnostics charts showing CPU load and temperatures"
+                />
+              </a>
+              <figcaption>Live monitoring · Alpha build with simulated readings</figcaption>
             </figure>
           )}
         </div>
