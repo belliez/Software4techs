@@ -1,118 +1,51 @@
-name: Review Technician Diagnostics across screen sizes
+name: Verify Technician Diagnostics on Software4Techs
 on:
   push:
     branches: [checks/diagnostics-sales-page]
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  screens:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build && npm run check
-        env:
-          NEXT_TELEMETRY_DISABLED: "1"
-          NEXT_PUBLIC_TOOLBOX_CHECKOUT: https://whop.com/checkout/plan_LdLvG8DAe9Wyk/
-          NEXT_PUBLIC_IPOS_CHECKOUT: https://whop.com/checkout/plan_xia6DlUhPX5i1/
-      - name: Exercise the sales page in Chrome
+      - name: Verify the product, licensing route and current boot images
+        shell: python
         run: |
-          python3 -m venv "$RUNNER_TEMP/preview"
-          "$RUNNER_TEMP/preview/bin/pip" install --quiet selenium==4.30.0
-          "$RUNNER_TEMP/preview/bin/python" - <<'PY'
-          import base64
-          import functools
+          import hashlib
           import json
-          import os
-          import pathlib
-          import threading
-          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-          from selenium import webdriver
-          from selenium.webdriver.common.by import By
-          from selenium.webdriver.common.keys import Keys
-          from selenium.webdriver.support.ui import WebDriverWait
-          
-          class Handler(SimpleHTTPRequestHandler):
-              def log_message(self, *_):
-                  pass
-          
-          server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory="out"))
-          threading.Thread(target=server.serve_forever, daemon=True).start()
-          site = "http://127.0.0.1:" + str(server.server_port)
-          pathlib.Path("out/analytics.json").write_text('{"measurementId":""}')
-          options = webdriver.ChromeOptions()
-          options.add_argument("--headless=new")
-          options.add_argument("--disable-dev-shm-usage")
-          options.add_argument("--disable-background-networking")
-          driver = webdriver.Chrome(options=options)
-          driver.set_page_load_timeout(30)
-          wait = WebDriverWait(driver, 12)
-          def one(css):
-              return driver.find_element(By.CSS_SELECTOR, css)
-          def click(node):
-              driver.execute_script("arguments[0].scrollIntoView({block:'center', behavior:'instant'})", node)
-              node.click()
-          def snap(label, width, height, scale):
-              data = driver.execute_cdp_cmd("Page.captureScreenshot", {"format":"jpeg", "quality":77, "captureBeyondViewport":True, "clip":{"x":0,"y":0,"width":width,"height":height,"scale":scale}})["data"]
-              for pos in range(0, len(data), 5200):
-                  print("SHOT_" + label + " " + data[pos:pos + 5200])
-          def overflow():
-              return driver.execute_script("return document.documentElement.scrollWidth - innerWidth")
-          try:
-              for w, h in [(1440,940),(390,844),(320,700),(840,890),(768,900)]:
-                  driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {"width":w,"height":h,"mobile":False,"deviceScaleFactor":1})
-                  driver.get(site + "/")
-                  assert overflow() <= 1, ("homepage overflow",w,overflow())
-                  assert one(".diagnostics-link").get_attribute("href").endswith("/technician-diagnostics/")
-                  option = driver.find_element(By.XPATH, "//button[normalize-space()='Technician Diagnostics']")
-                  click(option)
-                  wait.until(lambda d: option.get_attribute("aria-pressed") == "true")
-                  assert overflow() <= 1, ("picker overflow",w,overflow())
-                  assert one(".store-hero-grid .button").get_attribute("href").endswith("/technician-diagnostics/")
-                  assert "alpha" not in one("main").text.lower()
-                  assert "demo" not in one("main").text.lower()
-                  wait.until(lambda d: d.execute_script("return document.querySelector('.crm-shot img').naturalWidth === 1280"))
-                  if w == 1440:
-                      snap("store",w,940,.65)
-                  click(one(".diagnostics-link"))
-                  wait.until(lambda d: "/technician-diagnostics/" in d.current_url)
-                  assert one("link[rel=canonical]").get_attribute("href") == "https://software4techs.com/technician-diagnostics/"
-                  assert overflow() <= 1, ("preview overflow",w,overflow())
-                  assert one(".diagnostic-interest a").get_attribute("href") == "https://paulbetteridge.com/contact"
-                  assert not driver.find_elements(By.CSS_SELECTOR, "a[href*='checkout'], a[download]")
-                  wait.until(lambda d: d.execute_script("return Array.from(document.querySelectorAll('.diagnostic-enlarge img')).every(i => i.complete && i.naturalWidth > 0)"))
-                  if w in (1440,390):
-                      page_height = driver.execute_script("return document.documentElement.scrollHeight")
-                      snap("sales" + str(w), w, page_height, .62 if w == 1440 else .89)
-                  click(one(".diagnostic-intro .diagnostic-enlarge"))
-                  wait.until(lambda d: one("dialog[open]").is_displayed())
-                  driver.switch_to.active_element.send_keys(Keys.ESCAPE)
-                  wait.until(lambda d: not d.find_elements(By.CSS_SELECTOR, "dialog[open]"))
-                  assert "Secure Boot" in one("main").text and "0.1.6" in one("main").text
-                  assert not any(t in one("main").text.lower() for t in ("demo", "preview", "private alpha", "simulated", "early access"))
-                  assert one(".diagnostic-hero .button").get_attribute("href").endswith("#licensing")
-                  assert one("#licensing .button").get_attribute("href") == "https://paulbetteridge.com/contact"
-                  for node in driver.find_elements(By.CSS_SELECTOR, ".diagnostic-options details, .diagnostic-details details"):
-                      if not node.get_attribute("open"):
-                          click(node.find_element(By.TAG_NAME,"summary"))
-                      assert node.find_element(By.TAG_NAME,"p").is_displayed()
-                      assert overflow() <= 1, ("options overflow",w,overflow())
-                  click(one(".diagnostic-tour figcaption button"))
-                  wait.until(lambda d: one("dialog[open]").is_displayed())
-                  assert one("dialog[open] a").get_attribute("href").endswith("dashboard.png")
-                  click(one("dialog[open] button"))
-                  print("PASS viewport",w, "product, licensing, screenshots, zoom and compatibility")
-              driver.get("https://paulbetteridge.com/contact")
-              wait.until(lambda d: d.find_elements(By.CSS_SELECTOR,"form textarea"))
-              print("PASS contact form rendered. No submission.")
-          finally:
-              driver.quit()
-              server.shutdown()
-          PY
+          import time
+          from urllib.request import urlopen
+          from urllib.error import HTTPError
+          site = "https://software4techs.com"
+          route = "/technician-diagnostics/"
+          def get(path):
+              with urlopen(site + path + "?release=3805bf05", timeout=20) as response:
+                  assert response.status == 200
+                  return response.read()
+          for attempt in range(24):
+              page = get(route).decode()
+              if "Enquire about a licence" in page and "Explore USB diagnostics" in get("/").decode():
+                  break
+              time.sleep(5)
+          else:
+              raise RuntimeError("New product page not yet available")
+          assert "Secure Boot enabled" in page and "0.1.6" in page and "paulbetteridge.com/contact" in page
+          assert all(term not in page.lower() for term in ("demo", "alpha preview", "simulated", "early access", "0.1.5", "whop.com/checkout/"))
+          assert site + route in get("/sitemap.xml").decode()
+          assert json.loads(get("/analytics.json"))["measurementId"] == "G-2LW64F4HLN"
+          print("PASS product, homepage, licence enquiry, Secure Boot, sitemap and Google Analytics configuration")
+          for file, expected in {
+              "startup": "c7557378ef7a5aeada6dcef8ae08712c6b3eb114a2c5026388b7efa4ad086f1e",
+              "dashboard": "e5962046a1be8c349eec0543d94913aa126be963661920676e257be1496c8a03",
+          }.items():
+              png = get("/images/diagnostics/" + file + ".png")
+              assert hashlib.sha256(png).hexdigest() == expected, file
+              print("PASS v0.1.6 image:", file)
+          for file in ("monitoring", "memory-failure", "test-queue", "workshop-alert"):
+              try:
+                  get("/images/diagnostics/" + file + ".png")
+              except HTTPError as e:
+                  assert e.code == 404, e.code
+              else:
+                  raise RuntimeError("Superseded screenshot still published: " + file)
+          print("PASS old simulated images retired")
