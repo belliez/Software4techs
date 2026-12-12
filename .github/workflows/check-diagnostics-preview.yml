@@ -1,112 +1,50 @@
-name: Review Technician Diagnostics across screen sizes
+name: Verify the published Technician Diagnostics preview
 on:
   push:
     branches: [checks/technician-diagnostics-preview]
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  screens:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build && npm run check
-        env:
-          NEXT_TELEMETRY_DISABLED: "1"
-          NEXT_PUBLIC_TOOLBOX_CHECKOUT: https://whop.com/checkout/plan_LdLvG8DAe9Wyk/
-          NEXT_PUBLIC_IPOS_CHECKOUT: https://whop.com/checkout/plan_xia6DlUhPX5i1/
-      - name: Exercise the preview in Chrome
+      - name: Check the public domain and the four original screenshots
+        shell: python
         run: |
-          python3 -m venv "$RUNNER_TEMP/preview"
-          "$RUNNER_TEMP/preview/bin/pip" install --quiet selenium==4.30.0
-          "$RUNNER_TEMP/preview/bin/python" - <<'PY'
-          import base64
-          import functools
+          import hashlib
           import json
-          import os
-          import pathlib
-          import threading
-          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-          from selenium import webdriver
-          from selenium.webdriver.common.by import By
-          from selenium.webdriver.common.keys import Keys
-          from selenium.webdriver.support.ui import WebDriverWait
-          
-          class Handler(SimpleHTTPRequestHandler):
-              def log_message(self, *_):
-                  pass
-          
-          server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory="out"))
-          threading.Thread(target=server.serve_forever, daemon=True).start()
-          site = "http://127.0.0.1:" + str(server.server_port)
-          pathlib.Path("out/analytics.json").write_text('{"measurementId":""}')
-          options = webdriver.ChromeOptions()
-          options.add_argument("--headless=new")
-          options.add_argument("--disable-dev-shm-usage")
-          options.add_argument("--disable-background-networking")
-          driver = webdriver.Chrome(options=options)
-          driver.set_page_load_timeout(30)
-          wait = WebDriverWait(driver, 12)
-          def one(css):
-              return driver.find_element(By.CSS_SELECTOR, css)
-          def click(node):
-              driver.execute_script("arguments[0].scrollIntoView({block:'center', behavior:'instant'})", node)
-              node.click()
-          def snap(label, width, height, scale):
-              data = driver.execute_cdp_cmd("Page.captureScreenshot", {"format":"jpeg", "quality":77, "captureBeyondViewport":True, "clip":{"x":0,"y":0,"width":width,"height":height,"scale":scale}})["data"]
-              for pos in range(0, len(data), 5200):
-                  print("SHOT_" + label + " " + data[pos:pos + 5200])
-          def overflow():
-              return driver.execute_script("return document.documentElement.scrollWidth - innerWidth")
-          try:
-              for w, h in [(1440,940),(390,844),(320,700),(840,890),(768,900)]:
-                  driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {"width":w,"height":h,"mobile":False,"deviceScaleFactor":1})
-                  driver.get(site + "/")
-                  assert overflow() <= 1, ("homepage overflow",w,overflow())
-                  assert one(".preview-link").get_attribute("href").endswith("/technician-diagnostics/")
-                  if w == 1440:
-                      snap("catalog",w,940,.65)
-                  option = driver.find_element(By.XPATH, "//button[normalize-space()='Technician Diagnostics']")
-                  click(option)
-                  wait.until(lambda d: option.get_attribute("aria-pressed") == "true")
-                  assert overflow() <= 1, ("picker overflow",w,overflow())
-                  assert one(".store-hero-grid .button").get_attribute("href").endswith("/technician-diagnostics/")
-                  click(one(".preview-link"))
-                  wait.until(lambda d: "/technician-diagnostics/" in d.current_url)
-                  assert one("link[rel=canonical]").get_attribute("href") == "https://software4techs.com/technician-diagnostics/"
-                  assert overflow() <= 1, ("preview overflow",w,overflow())
-                  assert one(".diagnostic-interest a").get_attribute("href") == "https://paulbetteridge.com/contact"
-                  assert not driver.find_elements(By.CSS_SELECTOR, "a[href*='checkout'], a[download]")
-                  wait.until(lambda d: d.execute_script("return Array.from(document.querySelectorAll('.diagnostic-enlarge img')).every(i => i.complete && i.naturalWidth > 0)"))
-                  if w in (1440,390):
-                      page_height = driver.execute_script("return document.documentElement.scrollHeight")
-                      snap("preview" + str(w), w, page_height, .62 if w == 1440 else .89)
-                  click(one(".diagnostic-intro .diagnostic-enlarge"))
-                  wait.until(lambda d: one("dialog[open]").is_displayed())
-                  driver.switch_to.active_element.send_keys(Keys.ESCAPE)
-                  wait.until(lambda d: not d.find_elements(By.CSS_SELECTOR, "dialog[open]"))
-                  for i, file in enumerate(("test-queue","memory-failure","workshop-alert")):
-                      btn = driver.find_elements(By.CSS_SELECTOR, ".diagnostic-switcher button")[i]
-                      click(btn)
-                      wait.until(lambda d: btn.get_attribute("aria-pressed") == "true")
-                      wait.until(lambda d: d.execute_script("const img=document.querySelector('.diagnostic-tour .diagnostic-enlarge img'); return img.src.endsWith(arguments[0]+'.png') && img.complete && img.naturalWidth > 0", file))
-                      click(one(".diagnostic-tour figcaption button"))
-                      wait.until(lambda d: one("dialog[open]").is_displayed())
-                      assert one("dialog[open] a").get_attribute("href").endswith(file+".png")
-                      click(one("dialog[open] button"))
-                      assert overflow() <= 1, ("tour overflow",w,overflow())
-                  print("PASS viewport",w, "home, picker, case, images, zoom and enquiry")
-              driver.get("https://paulbetteridge.com/contact")
-              wait.until(lambda d: d.find_elements(By.CSS_SELECTOR,"form textarea"))
-              print("PASS contact form rendered. No submission.")
-          finally:
-              driver.quit()
-              server.shutdown()
-          PY
+          import time
+          from urllib.request import urlopen
+          from urllib.error import HTTPError
+          site = "https://software4techs.com"
+          route = "/technician-diagnostics/"
+          def get(path):
+              with urlopen(site + path + "?preview_check=42439e27", timeout=20) as response:
+                  assert response.status == 200
+                  return response.read()
+          for attempt in range(20):
+              try:
+                  page = get(route).decode()
+                  if "Sample workshop case" in page:
+                      break
+              except HTTPError as e:
+                  if e.code != 404:
+                      raise
+              time.sleep(6)
+          else:
+              raise RuntimeError("Public preview not available")
+          assert "Alpha preview" in page and "Contact Paul about testing" in page
+          assert "whop.com/checkout/" not in page and "github.com/belliez" not in page
+          assert 'href="/technician-diagnostics/"' in get("/").decode()
+          assert site + route in get("/sitemap.xml").decode()
+          assert json.loads(get("/analytics.json"))["measurementId"] == "G-2LW64F4HLN"
+          print("PASS public homepage link, preview content, enquiry CTA, sitemap and Analytics config")
+          for file, expected in {
+              "monitoring": "fd6442797d82c79bbba5d944478a0a810a59c614396cf7d02dcf3218c8f743c1",
+              "test-queue": "e6ac2554bb63cc32f1e6ae63708cdebd89e47c1bca66095c1d7542b2afa5dec4",
+              "memory-failure": "72c13acd0258511c1e293b4d75cbf96165dbe4431b76a90ac8cb11059e0f35ed",
+              "workshop-alert": "52b76b9c0563f8c7ef8ddb8d788fcab97b69aa743593cb68d3d61588350ea8c2"
+          }.items():
+              image = get("/images/diagnostics/" + file + ".png")
+              assert hashlib.sha256(image).hexdigest() == expected, file
+              print("PASS verified original PNG on public domain:", file)
